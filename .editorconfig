@@ -1,0 +1,30 @@
+# 标识为根目录配置文件，子目录无需重复配置
+root = true
+
+# 所有文件通用规则
+[*]
+# 统一字符编码为 UTF-8（避免中文乱码）
+charset = utf-8
+# 使用空格缩进（与 Prettier 保持一致）
+indent_style = space
+# 缩进宽度 2 个空格（与 Prettier 保持一致）
+indent_size = 2
+# 统一换行符为 LF（跨平台兼容，与 Prettier 保持一致）
+end_of_line = lf
+# 自动去除行尾多余空格（避免无用空格提交到 Git）
+trim_trailing_whitespace = true
+# 文件末尾强制添加一个空行（Git 规范，避免文件末尾无换行的警告）
+insert_final_newline = true
+
+# 针对 Markdown 文件的特殊规则（保留行尾空格，Markdown 中换行需要行尾空格）
+[*.md]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# 针对 JSON/配置文件的规则（可根据需要调整）
+[*.{json,yml,yaml,ini}]
+indent_size = 2
+
+# 针对前端/Node.js 核心文件的规则
+[*.{js,ts,vue,jsx,tsx,css,scss,less}]
+indent_size = 2
