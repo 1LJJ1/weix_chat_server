@@ -1,4 +1,4 @@
-const dbConfig = require('../config/dbConfig')
+const { dbConfig } = require('../config/index')
 
 const knex = require('knex')({
   client: 'mysql2',

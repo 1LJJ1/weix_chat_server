@@ -6,8 +6,12 @@ const DEV_DB_CONFIG = {
   MYSQL_DATABASE: 'weix_chat',
 }
 const PRO_DB_CONFIG = {}
+// 数据库配置
 const dbConfig = {
   ['development']: DEV_DB_CONFIG,
   ['production']: PRO_DB_CONFIG,
 }
-module.exports = dbConfig
+
+module.exports = {
+  dbConfig,
+}
