@@ -5,13 +5,13 @@ class UserControllers {
     const { value, error } = registerSchema.validate(req.body)
     if (error) {
       const errMsg = error.details[0].message // 核心：提取第一个错误
-      res.fail(errMsg)
+      return res.fail(errMsg)
     }
     try {
       await userServices.registerServices(value)
-      res.success()
+      return res.success()
     } catch (err) {
-      next(err)
+      return next(err)
     }
   }
 }

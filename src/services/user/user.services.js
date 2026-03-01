@@ -1,29 +1,28 @@
-const knex = require('../../db/index')
+const { generateUniqueUsername } = require('../../utils/index')
 const {
   queryUserInfoUserName,
   queryUserInfoPhone,
+  createUser,
 } = require('../../dao/user.dao')
 class UserServices {
   async registerServices({ username, password, phone, registerType }) {
     try {
-      let result = []
+      let user = null
       if (registerType === 1) {
-        result = await queryUserInfoUserName({
+        let result = await queryUserInfoUserName({
           username,
-          password,
-          phone,
-          registerType,
         })
+        if (result.length > 0) throw new Error('用户已存在')
+        user = await createUser({ username, password })
       } else {
-        result = await queryUserInfoPhone({
-          username,
-          password,
+        let result = await queryUserInfoPhone({
           phone,
-          registerType,
         })
+        if (result.length > 0) throw new Error('手机号已存在')
+        const randomUsername = await generateUniqueUsername()
+        user = await createUser({ username: randomUsername, password, phone })
       }
-      if (result.length > 0) throw new Error('用户已存在')
-      return result
+      return user
     } catch (err) {
       throw err
     }
