@@ -27,6 +27,9 @@ class UserServices {
       throw err
     }
   }
+  async loginServices() {
+    return null
+  }
 }
 
 const userServices = new UserServices()
