@@ -1,11 +1,21 @@
 const Joi = require('joi')
 const registerSchema = Joi.object({
-  username: Joi.string().allow('').min(3).max(8).messages({
-    'string.base': '用户名必须是字符串',
-    'string.empty': '用户名不能为空',
-    'string.min': '用户名长度必须至少为3个字符',
-    'string.max': '用户名长度不能超过8个字符',
-  }),
+  username: Joi.string()
+    .min(3)
+    .max(12)
+    .when('registerType', {
+      is: 1,
+      then: Joi.required().messages({
+        'any.required': '用户名是必填项',
+        'string.empty': '用户名不能为空',
+      }),
+      otherwise: Joi.allow(''),
+    })
+    .messages({
+      'string.base': '用户名必须是字符串',
+      'string.min': '用户名长度必须至少为3个字符',
+      'string.max': '用户名长度不能超过12个字符',
+    }),
   password: Joi.string().required().min(6).max(12).messages({
     'string.base': '密码必须是字符串',
     'string.empty': '密码不能为空',
@@ -14,25 +24,18 @@ const registerSchema = Joi.object({
     'string.max': '密码长度不能超过12个字符',
   }),
   phone: Joi.string()
+    .pattern(/^1[3-9]\d{9}$/) // 公共格式校验提至外层
     .when('registerType', {
       is: 2,
-      then: Joi.string()
-        .pattern(/^1[3-9]\d{9}$/)
-        .required() //  必须填
-        .messages({
-          'string.pattern.base': '手机号格式不正确',
-          'any.required': '手机号注册时，手机号为必填项',
-          'string.empty': '手机号不能为空',
-        }),
-      otherwise: Joi.string()
-        .pattern(/^1[3-9]\d{9}$/) // 若填了手机号，仍校验格式；不填则允许
-        .allow('')
-        .messages({
-          'string.pattern.base': '手机号格式不正确',
-        }),
+      then: Joi.required().messages({
+        'any.required': '手机号注册时，手机号为必填项',
+        'string.empty': '手机号不能为空',
+      }),
+      otherwise: Joi.allow(''), // 非必填场景仅允许空值
     })
     .messages({
       'string.base': '手机号必须是字符串',
+      'string.pattern.base': '手机号格式不正确',
     }),
   registerType: Joi.number().valid(1, 2).required().messages({
     'number.base': '注册类型必须是数字',
