@@ -24,7 +24,7 @@ class UserControllers {
         return res.fail(errMsg)
       }
       const token = await userServices.loginServices(value)
-      return res.success({ token }, '登录成功')
+      return res.success(token, '登录成功')
     } catch (err) {
       return next(err)
     }
