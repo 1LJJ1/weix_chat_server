@@ -43,7 +43,18 @@ async function generateUniqueUsername(minLen = 3, maxLen = 12, maxRetry = 10) {
   // 重试次数用尽，抛出错误（避免无限循环）
   throw new Error('生成唯一用户名失败，请稍后重试')
 }
-
+/**
+ * 生成纯数字随机验证码
+ * @param {number} length - 验证码位数，默认4位（传6就是6位，传8就是8位）
+ * @returns {string} 对应位数的纯数字验证码（允许前导0，如4位：0897、6位：001234）
+ */
+function generateCode(length = 4) {
+  // 生成0到 10^length -1 的随机数，补前导0确保位数
+  return Math.floor(Math.random() * 10 ** length)
+    .toString()
+    .padStart(length, '0')
+}
 module.exports = {
   generateUniqueUsername,
+  generateCode,
 }

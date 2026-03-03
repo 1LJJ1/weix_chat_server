@@ -1,9 +1,14 @@
-const { generateUniqueUsername } = require('../../utils/index')
+const { generateUniqueUsername, generateCode } = require('../../utils/index')
 const {
   queryUserInfoUserName,
   queryUserInfoPhone,
   createUser,
+  queryUserByUsernameAndPassword,
+  queryUserByPhoneAndCode,
 } = require('../../dao/user.dao')
+const ioredis = require('../../db/redis')
+const jwt = require('jsonwebtoken') // 用于生成 Token
+const { tokenConfig } = require('../../config/index')
 class UserServices {
   async registerServices({ username, password, phone, registerType }) {
     try {
@@ -27,8 +32,27 @@ class UserServices {
       throw err
     }
   }
-  async loginServices() {
-    return null
+  async loginServices({ username, password, phone, loginType }) {
+    if (loginType === 1) {
+      let result = await queryUserByUsernameAndPassword({
+        username,
+        password,
+      })
+      if (result.length === 0) throw new Error('用户名或密码错误')
+    } else {
+      let result = await queryUserByPhoneAndCode({
+        phone,
+      })
+    }
+  }
+  async getCodeServices({ phone, type }) {
+    try {
+      const code = generateCode(6)
+      await ioredis.setex(`${type}:${phone}`, 300, code)
+      return code
+    } catch (err) {
+      throw err
+    }
   }
 }
 

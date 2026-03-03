@@ -4,4 +4,6 @@ const userControllers = require('../../controllers/user/user.controllers')
 router.post('/register', userControllers.registerControllers)
 // 用户登录
 router.post('/login', userControllers.loginControllers)
+// 获取验证码
+router.get('/getCode', userControllers.getCodeControllers)
 module.exports = router

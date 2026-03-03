@@ -40,6 +40,14 @@ const registerSchema = Joi.object({
       'string.base': '手机号必须是字符串',
       'string.pattern.base': '手机号格式不正确',
     }),
+  code: Joi.string().when('registerType', {
+    is: 2,
+    then: Joi.required().messages({
+      'any.required': '手机号注册时，验证码为必填项',
+      'string.empty': '验证码不能为空',
+    }),
+    otherwise: Joi.allow(''),
+  }),
   registerType: Joi.number().valid(1, 2).required().messages({
     'number.base': '注册类型必须是数字',
     'any.required': '注册类型是必填项',
@@ -78,13 +86,53 @@ const loginSchema = Joi.object({
       'string.base': '手机号必须是字符串',
       'string.pattern.base': '手机号格式不正确',
     }),
+  code: Joi.string()
+    .when('loginType', {
+      is: 2,
+      then: Joi.required().messages({
+        'any.required': '验证码登录时，验证码为必填项',
+        'string.empty': '验证码不能为空',
+      }),
+      otherwise: Joi.allow(''), // 非必填场景仅允许空值
+    })
+    .messages({
+      'string.base': '验证码必须是字符串',
+    }),
   loginType: Joi.number().valid(1, 2).required().messages({
     'number.base': '登录类型必须是数字',
     'any.required': '登录类型是必填项',
     'any.only': '登录类型必须是1或2',
   }), // 1:用户名登录 2:手机号登录
 })
+const getCodeSchema = Joi.object({
+  phone: Joi.string()
+    .pattern(/^1[3-9]\d{9}$/)
+    .required()
+    .messages({
+      'string.base': '手机号必须是字符串',
+      'string.empty': '手机号不能为空',
+      'any.required': '手机号是必填项',
+      'string.pattern.base': '手机号格式不正确',
+    }),
+  type: Joi.string().valid('register', 'login').required().messages({
+    'string.base': '类型必须是字符串',
+    'any.required': '类型是必填项',
+    'any.only': '类型必须是register或login',
+  }),
+})
+const phoneSchema = Joi.string()
+  .pattern(/^1[3-9]\d{9}$/)
+  .required()
+  .messages({
+    'string.base': '手机号必须是字符串',
+    'string.empty': '手机号不能为空',
+    'any.required': '手机号是必填项',
+    'string.pattern.base': '手机号格式不正确',
+  })
+
 module.exports = {
   registerSchema,
   loginSchema,
+  phoneSchema,
+  getCodeSchema,
 }
