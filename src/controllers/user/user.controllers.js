@@ -10,7 +10,7 @@ class UserControllers {
         return res.fail(errMsg)
       }
       await userServices.registerServices(value)
-      return res.success()
+      return res.success({}, '注册成功')
     } catch (err) {
       return next(err)
     }

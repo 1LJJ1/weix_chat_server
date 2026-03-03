@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken')
 const { generateUniqueUsername, generateCode } = require('../../utils/index')
 const {
   queryUserInfoUserName,
@@ -7,7 +8,6 @@ const {
   queryUserByPhoneAndCode,
 } = require('../../dao/user.dao')
 const ioredis = require('../../db/redis')
-const jwt = require('jsonwebtoken') // 用于生成 Token
 const { tokenConfig } = require('../../config/index')
 class UserServices {
   async registerServices({ username, password, phone, code, registerType }) {
@@ -35,17 +35,37 @@ class UserServices {
       throw err
     }
   }
-  async loginServices({ username, password, phone, loginType }) {
-    if (loginType === 1) {
-      let result = await queryUserByUsernameAndPassword({
-        username,
-        password,
-      })
-      if (result.length === 0) throw new Error('用户名或密码错误')
-    } else {
-      let result = await queryUserByPhoneAndCode({
-        phone,
-      })
+  async loginServices({ username, password, phone, code, loginType }) {
+    try {
+      let token = null
+      if (loginType === 1) {
+        let result = await queryUserByUsernameAndPassword({
+          username,
+          password,
+        })
+        if (result.length === 0) throw new Error('用户名或密码错误')
+        token = jwt.sign(
+          { userId: result[0].id },
+          tokenConfig[process.env.NODE_ENV].secretKey,
+          { expiresIn: tokenConfig[process.env.NODE_ENV].expiresIn }
+        )
+      } else {
+        let result = await queryUserByPhoneAndCode({
+          phone,
+        })
+        const loginCode = await ioredis.get(`login:${phone}`)
+        if (result.length === 0) throw new Error('手机号错误')
+        if (!loginCode) throw new Error('验证码已过期')
+        if (loginCode !== code) throw new Error('验证码错误')
+        token = jwt.sign(
+          { userId: result[0].id }, //  payload（不建议放敏感信息）
+          tokenConfig[process.env.NODE_ENV].secretKey, // 密钥
+          { expiresIn: tokenConfig[process.env.NODE_ENV].expiresIn } // 过期时间
+        )
+      }
+      return token
+    } catch (err) {
+      throw err
     }
   }
   async getCodeServices({ phone, type }) {
