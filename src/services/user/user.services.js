@@ -10,7 +10,7 @@ const ioredis = require('../../db/redis')
 const jwt = require('jsonwebtoken') // 用于生成 Token
 const { tokenConfig } = require('../../config/index')
 class UserServices {
-  async registerServices({ username, password, phone, registerType }) {
+  async registerServices({ username, password, phone, code, registerType }) {
     try {
       let user = null
       if (registerType === 1) {
@@ -23,7 +23,10 @@ class UserServices {
         let result = await queryUserInfoPhone({
           phone,
         })
-        if (result.length > 0) throw new Error('手机号已存在')
+        const registerCode = await ioredis.get(`register:${phone}`)
+        if (result.length > 0) throw new Error('手机号已注册')
+        if (!registerCode) throw new Error('验证码已过期')
+        if (registerCode !== code) throw new Error('验证码错误')
         const randomUsername = await generateUniqueUsername()
         user = await createUser({ username: randomUsername, password, phone })
       }
