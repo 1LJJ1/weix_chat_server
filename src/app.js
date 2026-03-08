@@ -32,6 +32,7 @@ app.use(function (req, res, next) {
 app.use(function (err, req, res, next) {
   const statusCode = err.status || err.statusCode || 500
   const isDev = req.app.get('env') === 'development'
+  if (err.name === 'UnauthorizedError') err.message = '无效的token'
   res.fail(err.message, statusCode, isDev ? { stack: err.stack } : {})
 })
 
