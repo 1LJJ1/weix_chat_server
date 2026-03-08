@@ -1,11 +1,13 @@
 var path = require('path')
 var createError = require('http-errors')
 var express = require('express')
+const { expressjwt: expressJwt } = require('express-jwt')
 var cookieParser = require('cookie-parser')
 var logger = require('morgan')
 const cors = require('cors')
 const responseMiddleware = require('./middleware/responseMiddleware')
 const routesMiddleware = require('./middleware/routesMiddleware')
+const { tokenConfig } = require('./config/index')
 var app = express()
 app.use(cors())
 app.use(responseMiddleware)
@@ -15,7 +17,14 @@ app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())
 app.use(express.static(path.join(__dirname, 'public')))
 routesMiddleware(app)
-
+app.use(
+  expressJwt({
+    secret: tokenConfig[process.env.NODE_ENV].secretKey,
+    algorithms: ['HS256'],
+  }).unless({
+    path: ['/api/login', '/api/register', '/api/getCode'],
+  })
+)
 app.use(function (req, res, next) {
   next(createError(404))
 })
