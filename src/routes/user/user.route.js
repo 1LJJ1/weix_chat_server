@@ -8,4 +8,5 @@ router.post('/login', userControllers.loginControllers)
 router.get('/getCode', userControllers.getCodeControllers)
 // 获取用户信息
 router.get('/getUserInfo', userControllers.getUserInfoControllers)
+router.post('/updateUserInfo', userControllers.updateUserInfoControllers)
 module.exports = router

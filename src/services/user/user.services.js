@@ -7,6 +7,7 @@ const {
   queryUserByUsernameAndPassword,
   queryUserByPhoneAndCode,
   queryUserById,
+  updateUserInfo,
 } = require('../../dao/user.dao')
 const ioredis = require('../../db/redis')
 const { tokenConfig } = require('../../config/index')
@@ -82,6 +83,38 @@ class UserServices {
     try {
       const userInfo = await queryUserById({ userId })
       return userInfo[0]
+    } catch (err) {
+      throw err
+    }
+  }
+  async updateUserInfoServices({
+    userId,
+    username,
+    age,
+    sex,
+    address,
+    avatar,
+    introduce,
+    phone,
+  }) {
+    try {
+      const user = await queryUserInfoUserName({ username })
+      if (user.length > 0 && user[0].id !== userId)
+        throw new Error('用户名已存在')
+      const phoneUser = await queryUserInfoPhone({ phone })
+      if (phoneUser.length > 0 && phoneUser[0].id !== userId)
+        throw new Error('手机号已存在')
+      const result = await updateUserInfo({
+        userId,
+        username,
+        age,
+        sex,
+        address,
+        avatar,
+        introduce,
+        phone,
+      })
+      return result
     } catch (err) {
       throw err
     }

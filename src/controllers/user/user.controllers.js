@@ -44,11 +44,27 @@ class UserControllers {
   }
   async getUserInfoControllers(req, res, next) {
     try {
-      if (!req.auth) return res.fail('用户未登录', 401)
       const userInfo = await userServices.getUserInfoServices({
         userId: req.auth.userId,
       })
       return res.success(userInfo, '用户信息获取成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
+  // 修改用户信息
+  async updateUserInfoControllers(req, res, next) {
+    try {
+      const { value, error } = schema.userInfoSchema.validate(req.body)
+      if (error) {
+        const errMsg = error.details[0].message
+        return res.fail(errMsg)
+      }
+      await userServices.updateUserInfoServices({
+        userId: req.auth.userId,
+        ...value,
+      })
+      return res.success({}, '用户信息更新成功')
     } catch (err) {
       return next(err)
     }

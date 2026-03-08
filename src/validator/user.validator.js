@@ -129,10 +129,47 @@ const phoneSchema = Joi.string()
     'any.required': '手机号是必填项',
     'string.pattern.base': '手机号格式不正确',
   })
+const userInfoSchema = Joi.object({
+  username: Joi.string().required().min(3).max(12).messages({
+    'string.required': '用户名是必填项',
+    'string.base': '用户名必须是字符串',
+    'string.min': '用户名长度必须至少为3个字符',
+    'string.max': '用户名长度不能超过12个字符',
+  }),
+  age: Joi.number().integer().min(0).max(150).messages({
+    'number.base': '年龄必须是数字',
+    'number.integer': '年龄必须是整数',
+    'number.min': '年龄不能小于0',
+    'number.max': '年龄不能大于150',
+  }),
+  sex: Joi.string().allow('').valid('男', '女', '未知').messages({
+    'string.base': '性别必须是字符串',
+    'any.only': '性别必须是男、女或未知',
+  }),
+  address: Joi.string().allow('').max(255).messages({
+    'string.base': '地址必须是字符串',
+    'string.max': '地址长度不能超过255个字符',
+  }),
+  avatar: Joi.string().allow('').uri().messages({
+    'string.base': '头像必须是字符串',
+    'string.uri': '头像必须是有效的URL',
+  }),
+  introduce: Joi.string().allow('').max(500).messages({
+    'string.base': '简介必须是字符串',
+    'string.max': '简介长度不能超过500个字符',
+  }),
+  phone: Joi.string()
+    .allow('')
+    .pattern(/^1[3-9]\d{9}$/)
+    .messages({
+      'string.pattern.base': '手机号格式不正确',
+    }),
+})
 
 module.exports = {
   registerSchema,
   loginSchema,
   phoneSchema,
   getCodeSchema,
+  userInfoSchema,
 }

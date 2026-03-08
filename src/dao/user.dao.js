@@ -41,4 +41,24 @@ module.exports = {
       ])
       .where({ id: userId })
   },
+  async updateUserInfo({
+    userId,
+    username,
+    age,
+    sex,
+    address,
+    avatar,
+    introduce,
+    phone,
+  }) {
+    return knex('userInfo').where({ id: userId }).update({
+      username,
+      age,
+      sex,
+      address,
+      avatar,
+      introduce,
+      phone,
+    })
+  },
 }
