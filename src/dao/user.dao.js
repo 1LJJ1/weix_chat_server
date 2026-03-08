@@ -61,4 +61,13 @@ module.exports = {
       phone,
     })
   },
+  async updateUserPwd({ userId, password }) {
+    return knex('userInfo').where({ id: userId }).update({
+      cryptogram: password,
+    })
+  },
+  // 根据id查询密码
+  async queryUserPwdById({ userId }) {
+    return knex('userInfo').select(['cryptogram']).where({ id: userId })
+  },
 }

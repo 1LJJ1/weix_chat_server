@@ -69,6 +69,23 @@ class UserControllers {
       return next(err)
     }
   }
+  // 修改密码
+  async updateUserPwdControllers(req, res, next) {
+    try {
+      const { value, error } = schema.updateUserPwdSchema.validate(req.body)
+      if (error) {
+        const errMsg = error.details[0].message
+        return res.fail(errMsg)
+      }
+      await userServices.updateUserPwdServices({
+        userId: req.auth.userId,
+        ...value,
+      })
+      return res.success({}, '密码更新成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
 }
 const userControllers = new UserControllers()
 module.exports = userControllers

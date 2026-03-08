@@ -165,6 +165,18 @@ const userInfoSchema = Joi.object({
       'string.pattern.base': '手机号格式不正确',
     }),
 })
+const updateUserPwdSchema = Joi.object({
+  oldPwd: Joi.string().required().min(6).max(12).messages({
+    'string.required': '旧密码是必填项',
+    'string.min': '旧密码长度必须在6到12个字符之间',
+    'string.max': '旧密码长度必须在6到12个字符之间',
+  }),
+  newPwd: Joi.string().required().min(6).max(12).messages({
+    'string.required': '新密码是必填项',
+    'string.min': '新密码长度必须在6到12个字符之间',
+    'string.max': '新密码长度必须在6到12个字符之间',
+  }),
+})
 
 module.exports = {
   registerSchema,
@@ -172,4 +184,5 @@ module.exports = {
   phoneSchema,
   getCodeSchema,
   userInfoSchema,
+  updateUserPwdSchema,
 }

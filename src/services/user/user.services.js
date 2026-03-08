@@ -8,6 +8,8 @@ const {
   queryUserByPhoneAndCode,
   queryUserById,
   updateUserInfo,
+  queryUserPwdById,
+  updateUserPwd,
 } = require('../../dao/user.dao')
 const ioredis = require('../../db/redis')
 const { tokenConfig } = require('../../config/index')
@@ -114,6 +116,16 @@ class UserServices {
         introduce,
         phone,
       })
+      return result
+    } catch (err) {
+      throw err
+    }
+  }
+  async updateUserPwdServices({ userId, oldPwd, newPwd }) {
+    try {
+      const user = await queryUserPwdById({ userId })
+      if (user[0].cryptogram !== oldPwd) throw new Error('旧密码错误')
+      const result = await updateUserPwd({ userId, password: newPwd })
       return result
     } catch (err) {
       throw err
