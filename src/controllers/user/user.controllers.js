@@ -1,6 +1,5 @@
 const userServices = require('../../services/user/user.services')
 const schema = require('../../validator/user.validator')
-
 class UserControllers {
   async registerControllers(req, res, next) {
     try {
@@ -39,6 +38,17 @@ class UserControllers {
       }
       const code = await userServices.getCodeServices(value)
       return res.success({ code }, '验证码获取成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
+  async getUserInfoControllers(req, res, next) {
+    try {
+      if (!req.auth) return res.fail('用户未登录', 401)
+      const userInfo = await userServices.getUserInfoServices({
+        userId: req.auth.userId,
+      })
+      return res.success(userInfo, '用户信息获取成功')
     } catch (err) {
       return next(err)
     }

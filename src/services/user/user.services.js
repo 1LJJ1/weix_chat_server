@@ -6,6 +6,7 @@ const {
   createUser,
   queryUserByUsernameAndPassword,
   queryUserByPhoneAndCode,
+  queryUserById,
 } = require('../../dao/user.dao')
 const ioredis = require('../../db/redis')
 const { tokenConfig } = require('../../config/index')
@@ -73,6 +74,14 @@ class UserServices {
       const code = generateCode(6)
       await ioredis.setex(`${type}:${phone}`, 300, code)
       return code
+    } catch (err) {
+      throw err
+    }
+  }
+  async getUserInfoServices({ userId }) {
+    try {
+      const userInfo = await queryUserById({ userId })
+      return userInfo[0]
     } catch (err) {
       throw err
     }

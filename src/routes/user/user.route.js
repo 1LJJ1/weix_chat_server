@@ -6,4 +6,6 @@ router.post('/register', userControllers.registerControllers)
 router.post('/login', userControllers.loginControllers)
 // 获取验证码
 router.get('/getCode', userControllers.getCodeControllers)
+// 获取用户信息
+router.get('/getUserInfo', userControllers.getUserInfoControllers)
 module.exports = router
