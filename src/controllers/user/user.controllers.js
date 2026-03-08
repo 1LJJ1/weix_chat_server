@@ -86,6 +86,19 @@ class UserControllers {
       return next(err)
     }
   }
+  async uploadAvatarControllers(req, res, next) {
+    const filename = req.file.filename
+    const protocol = req.protocol
+    const host = req.headers.host
+    const staticPrefix = '/upload/avatar' // 补充子目录
+    return res.success(
+      {
+        filename,
+        url: `${protocol}://${host}${staticPrefix}/${filename}`,
+      },
+      '上传成功'
+    )
+  }
 }
 const userControllers = new UserControllers()
 module.exports = userControllers
