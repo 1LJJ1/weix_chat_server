@@ -99,6 +99,20 @@ class UserControllers {
       '上传成功'
     )
   }
+  // 查询联系人
+  async searchContactsControllers(req, res, next) {
+    try {
+      const { value, error } = schema.searchContactsSchema.validate(req.query)
+      if (error) {
+        const errMsg = error.details[0].message
+        return res.fail(errMsg)
+      }
+      const user = await userServices.searchContactsServices(value.keyword)
+      return res.success(user, '查询成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
 }
 const userControllers = new UserControllers()
 module.exports = userControllers

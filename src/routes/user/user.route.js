@@ -19,4 +19,6 @@ router.post(
   uploadAvatar,
   userControllers.uploadAvatarControllers
 )
+// 查询联系人
+router.get('/searchContacts', userControllers.searchContactsControllers)
 module.exports = router

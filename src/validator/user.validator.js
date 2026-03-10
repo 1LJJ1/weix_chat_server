@@ -177,6 +177,15 @@ const updateUserPwdSchema = Joi.object({
     'string.max': '新密码长度必须在6到12个字符之间',
   }),
 })
+const searchContactsSchema = Joi.object({
+  keyword: Joi.string().required().min(1).max(50).messages({
+    'string.base': '搜索关键词必须是字符串',
+    'string.empty': '搜索关键词不能为空',
+    'any.required': '搜索关键词是必填项',
+    'string.min': '搜索关键词长度必须至少为1个字符',
+    'string.max': '搜索关键词长度不能超过50个字符',
+  }),
+})
 
 module.exports = {
   registerSchema,
@@ -185,4 +194,5 @@ module.exports = {
   getCodeSchema,
   userInfoSchema,
   updateUserPwdSchema,
+  searchContactsSchema,
 }

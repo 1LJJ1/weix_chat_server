@@ -131,6 +131,22 @@ class UserServices {
       throw err
     }
   }
+  async searchContactsServices(keyword) {
+    try {
+      let targetUserId = null // 用户Id
+      let user = await queryUserInfoUserName({ username: keyword }) // 先根据用户名查询
+      targetUserId = user.length > 0 ? user[0].id : null
+      if (!targetUserId) {
+        const phoneUser = await queryUserInfoPhone({ phone: keyword }) // 再根据手机号查询
+        targetUserId = phoneUser.length > 0 ? phoneUser[0].id : null
+      }
+      if (!targetUserId) return null
+      const userInfo = await queryUserById({ userId: targetUserId })
+      return userInfo[0]
+    } catch (err) {
+      throw err
+    }
+  }
 }
 
 const userServices = new UserServices()
