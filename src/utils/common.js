@@ -1,4 +1,4 @@
-const knex = require('../db/index')
+const { knex } = require('../db/index')
 /**
  * 生成唯一随机用户名（结合数据库去重）
  * @param {number} minLen - 最小长度

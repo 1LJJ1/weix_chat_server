@@ -11,7 +11,7 @@ const {
   queryUserPwdById,
   updateUserPwd,
 } = require('../../dao/user.dao')
-const ioredis = require('../../db/redis')
+const { ioredis } = require('../../db/index')
 const { tokenConfig } = require('../../config/index')
 class UserServices {
   async registerServices({ username, password, phone, code, registerType }) {

@@ -1,4 +1,4 @@
-const knex = require('../db/index')
+const { knex } = require('../db/index')
 module.exports = {
   // 根据用户名查询用户信息
   async queryUserInfoUserName({ username }) {
