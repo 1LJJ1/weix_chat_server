@@ -32,7 +32,11 @@ class UserServices {
         if (!registerCode) throw new Error('验证码已过期')
         if (registerCode !== code) throw new Error('验证码错误')
         const randomUsername = await generateUniqueUsername()
-        user = await createUser({ username: randomUsername, password, phone })
+        user = await createUser({
+          username: randomUsername,
+          password: null,
+          phone,
+        })
       }
       return user
     } catch (err) {
