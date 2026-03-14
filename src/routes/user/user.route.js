@@ -1,6 +1,6 @@
 const router = require('express').Router()
 const userControllers = require('../../controllers/user/user.controllers')
-const { uploadAvatar } = require('../../utils/upload')
+const { uploadAvatar } = require('../../utils/index')
 // 用户注册
 router.post('/register', userControllers.registerControllers)
 // 用户登录

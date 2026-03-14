@@ -42,6 +42,7 @@ class UserControllers {
       return next(err)
     }
   }
+  // 获取用户详情
   async getUserInfoControllers(req, res, next) {
     try {
       const userInfo = await userServices.getUserInfoServices({
