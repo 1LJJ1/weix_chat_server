@@ -50,3 +50,4 @@ function onError(error) {
 function onListening() {
   console.log('Server is running at http://localhost:' + port)
 }
+module.exports = server

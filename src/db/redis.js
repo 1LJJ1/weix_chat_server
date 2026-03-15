@@ -1,9 +1,16 @@
 const Ioredis = require('ioredis')
 const { redisConfig } = require('../config/index')
-const ioredis = new Ioredis({
-  // 连接redis
+const redisClient0 = new Ioredis({
   host: redisConfig[process.env.NODE_ENV].host, //ip
   port: redisConfig[process.env.NODE_ENV].port, //端口
+  db: 0,
 })
-
-module.exports = ioredis
+const redisClient1 = new Ioredis({
+  host: redisConfig[process.env.NODE_ENV].host, //ip
+  port: redisConfig[process.env.NODE_ENV].port, //端口
+  db: 1,
+})
+module.exports = {
+  redisClient0,
+  redisClient1,
+}

@@ -1,6 +1,6 @@
 const knex = require('./knex')
-const ioredis = require('./redis')
+const { redisClient0 } = require('./redis')
 module.exports = {
   knex,
-  ioredis,
+  redisClient0,
 }

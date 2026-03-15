@@ -11,7 +11,7 @@ const {
   queryUserPwdById,
   updateUserPwd,
 } = require('../../dao/user.dao')
-const { ioredis } = require('../../db/index')
+const { redisClient0 } = require('../../db/index')
 const { tokenConfig } = require('../../config/index')
 class UserServices {
   async registerServices({ username, password, phone, code, registerType }) {
@@ -27,7 +27,7 @@ class UserServices {
         let result = await queryUserInfoPhone({
           phone,
         })
-        const registerCode = await ioredis.get(`register:${phone}`)
+        const registerCode = await redisClient0.get(`register:${phone}`)
         if (result.length > 0) throw new Error('手机号已注册')
         if (!registerCode) throw new Error('验证码已过期')
         if (registerCode !== code) throw new Error('验证码错误')
@@ -61,7 +61,7 @@ class UserServices {
         let result = await queryUserByPhoneAndCode({
           phone,
         })
-        const loginCode = await ioredis.get(`login:${phone}`)
+        const loginCode = await redisClient0.get(`login:${phone}`)
         if (result.length === 0) throw new Error('手机号错误')
         if (!loginCode) throw new Error('验证码已过期')
         if (loginCode !== code) throw new Error('验证码错误')
@@ -79,7 +79,7 @@ class UserServices {
   async getCodeServices({ phone, type }) {
     try {
       const code = generateCode(6)
-      await ioredis.setex(`${type}:${phone}`, 300, code)
+      await redisClient0.setex(`${type}:${phone}`, 300, code)
       return code
     } catch (err) {
       throw err
