@@ -9,11 +9,10 @@ var port = normalizePort(process.env.PORT || '3000')
 app.set('port', port)
 
 var server = http.createServer(app)
-
 server.listen(port)
 server.on('error', onError)
 server.on('listening', onListening)
-
+require('../socket/index')(server) // 初始化 Socket.IO
 function normalizePort(val) {
   var port = parseInt(val, 10)
 
@@ -50,4 +49,3 @@ function onError(error) {
 function onListening() {
   console.log('Server is running at http://localhost:' + port)
 }
-module.exports = server
