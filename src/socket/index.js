@@ -1,5 +1,5 @@
 const { Server } = require('socket.io')
-
+const registerHandlers = require('./handlers/index')
 function initSocket(server) {
   const io = new Server(server, {
     path: '/socket.io',
@@ -11,14 +11,7 @@ function initSocket(server) {
   })
   io.on('connection', socket => {
     console.log(`客户端 ${socket.id} 已连接`)
-    socket.on('message', msg => {
-      console.log(`收到来自 ${socket.id} 的消息: ${msg}`)
-      socket.emit('message', { id: socket.id, msg })
-    })
-    // 断开连接
-    socket.on('disconnect', () => {
-      console.log(`客户端 ${socket.id} 已断开`)
-    })
+    registerHandlers(io, socket)
   })
   return io
 }

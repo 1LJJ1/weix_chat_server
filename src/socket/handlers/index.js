@@ -1,7 +1,8 @@
-const userHandler = require('./user')
+const UserSocketHandler = require('./user.handler')
+const { createSocketResponse } = require('../utils/index')
 
 function registerHandlers(io, socket) {
-  userHandler(io, socket)
+  new UserSocketHandler(io, socket, createSocketResponse)
 }
 
 module.exports = registerHandlers
