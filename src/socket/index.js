@@ -1,13 +1,15 @@
 const { Server } = require('socket.io')
 const registerHandlers = require('./handlers/index')
 const { verifySocketToken, createSocketResponse } = require('./utils/index')
+const { queryUserById } = require('../dao/user.dao')
+const userSocketMap = require('./utils/userSocketMap')
 function initSocket(server) {
   const io = new Server(server, {
     path: '/socket.io',
     cors: {
       origin: '*',
       methods: ['GET', 'POST'],
-      allowedHeaders: '*', // 允许所有自定义头
+      allowedHeaders: '*',
     },
   })
   // 全局中间件，验证连接的合法性
@@ -20,7 +22,12 @@ function initSocket(server) {
     }
     next()
   })
-  io.on('connection', socket => {
+  io.on('connection', async socket => {
+    const { decoded } = verifySocketToken(socket)
+    const [user] = await queryUserById({ userId: decoded.userId })
+    userSocketMap.set(`${user.username}_${decoded.userId}`, socket.id) // 存储映射
+    socket.userInfo = user
+    socket.userSocketMap = userSocketMap
     socket.use(([event, ...args], next) => {
       const { valid } = verifySocketToken(socket)
       if (!valid) {
@@ -56,7 +63,6 @@ function initSocket(server) {
       const response = createSocketResponse(message, code, data)
       arg[0] = response
     })
-    // 统一注册模块事件处理器
     registerHandlers(io, socket)
   })
 
