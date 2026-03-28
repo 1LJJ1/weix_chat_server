@@ -1,5 +1,5 @@
 const { createSocketResponse } = require('./createSocketResponse')
-const { verifySocketToken } = require('./verifySocketToken')
+const { verifySocketToken } = require('./auth')
 
 module.exports = {
   createSocketResponse,
