@@ -7,7 +7,8 @@ class UserSocketHandler {
   initEvents() {
     this.socket.on('disconnect', this.handleDisconnect.bind(this))
     this.socket.on('error', this.handleError.bind(this))
-    this.socket.on('test', this.handleLogin.bind(this))
+    // 业务事件
+    this.socket.on('online', this.handleOnLine.bind(this))
   }
 
   handleDisconnect() {
@@ -22,14 +23,11 @@ class UserSocketHandler {
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )
   }
-
-  handleLogin() {
-    this.socket.emit('test_response', {
+  handleOnLine() {
+    this.socket.emit('online_response', {
       code: 200,
-      message: '登录成功',
-      data: { userId: this.socket.userInfo.id },
+      message: '上线成功',
     })
-    console.log(this.socket.userSocketMap)
   }
 }
 
