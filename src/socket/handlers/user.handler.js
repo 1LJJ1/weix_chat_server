@@ -12,21 +12,26 @@ class UserSocketHandler {
   }
 
   handleDisconnect() {
-    console.log(`用户端 ${this.socket.userId} 断开连接`)
+    console.log(
+      `用户${this.socket.userInfo.username}-${this.socket.userInfo.id} 断开连接`
+    )
     userSocketMap.delete(
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )
   }
   handleError(err) {
-    console.error(`用户端 ${this.socket.userId} 发生错误:`, err)
+    console.error(
+      `用户${this.socket.userInfo.username}-${this.socket.userInfo.id} 发生错误:`,
+      err
+    )
     userSocketMap.delete(
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )
   }
   handleOnLine() {
-    this.socket.emit('online_response', {
+    this.socket.customReply('online_response', {
       code: 200,
-      message: '上线成功',
+      message: `用户：${this.socket.userInfo.username}上线成功`,
     })
   }
 }
