@@ -13,18 +13,18 @@ class UserSocketHandler {
 
   handleDisconnect() {
     console.log(
-      `用户${this.socket.userInfo.username}-${this.socket.userInfo.id} 断开连接`
+      `用户${this.socket.userInfo.username}_${this.socket.userInfo.id} 断开连接`
     )
-    userSocketMap.delete(
+    this.socket.userSocketMap.delete(
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )
   }
   handleError(err) {
     console.error(
-      `用户${this.socket.userInfo.username}-${this.socket.userInfo.id} 发生错误:`,
+      `用户${this.socket.userInfo.username}_${this.socket.userInfo.id} 发生错误:`,
       err
     )
-    userSocketMap.delete(
+    this.socket.userSocketMap.delete(
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )
   }

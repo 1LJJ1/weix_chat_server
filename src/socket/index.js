@@ -30,7 +30,7 @@ function initSocket(server) {
     socket.userSocketMap = userSocketMap
 
     // 为当前 socket 实例注册统一响应方法
-    registerResponseMethods(socket, io)
+    registerResponseMethods(io, socket)
     // 全局注册事件处理器
     registerHandlers(io, socket)
 

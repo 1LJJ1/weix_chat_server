@@ -23,7 +23,7 @@ function createSocketResponse({
   }
 }
 
-function registerResponseMethods(socket, io) {
+function registerResponseMethods(io, socket) {
   // 向当前 socket 发送响应
   socket.customReply = (
     event,

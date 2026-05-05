@@ -6,7 +6,10 @@ class ConversationSocketHandler {
   }
   initEvents() {
     // 获取会话列表
-    this.socket.on('get_conversations', this.handleGetConversations.bind(this))
+    this.socket.on(
+      'getConversationsList',
+      this.handleGetConversations.bind(this)
+    )
     // 更新会话列表
     this.socket.on(
       'update_conversations',
