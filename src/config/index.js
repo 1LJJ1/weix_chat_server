@@ -1,3 +1,4 @@
+// 数据库
 const DEV_DB_CONFIG = {
   MYSQL_HOST: 'localhost',
   MYSQL_PORT: 3306,
@@ -6,7 +7,7 @@ const DEV_DB_CONFIG = {
   MYSQL_DATABASE: 'weix_chat',
 }
 const PRO_DB_CONFIG = {}
-
+// Token
 const DEV_TOKEN_CONFIG = {
   secretKey: 'weix_chat_dev_secret_key',
   expiresIn: '2h',
@@ -15,7 +16,7 @@ const PRO_TOKEN_CONFIG = {
   secretKey: 'weix_chat_pro_secret_key',
   expiresIn: '2h',
 }
-
+// redis
 const DEV_REDIS_CONFIG = {
   host: '127.0.0.1',
   port: 6379,

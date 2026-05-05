@@ -55,4 +55,5 @@ function registerResponseMethods(io, socket) {
 
 module.exports = {
   registerResponseMethods,
+  createSocketResponse,
 }

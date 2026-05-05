@@ -1,3 +1,6 @@
+const { getConversationsList } = require('../dao/conversation.dao.js')
+const { createSocketResponse } = require('../utils/index.js')
+const dayjs = require('dayjs')
 class ConversationSocketHandler {
   constructor(io, socket) {
     this.io = io
@@ -16,7 +19,38 @@ class ConversationSocketHandler {
       this.handleUpdateConversations.bind(this)
     )
   }
-  handleGetConversations() {}
+  async handleGetConversations(userId, callback) {
+    const isCallbackValid = typeof callback === 'function'
+    const reply = payload => {
+      if (isCallbackValid) {
+        callback(createSocketResponse(payload))
+      }
+    }
+    if (userId === undefined || userId === null || userId === '') {
+      return reply({
+        message: '获取会话列表失败：缺少 userId 参数',
+        code: 500,
+      })
+    }
+
+    try {
+      const conversations = await getConversationsList(userId)
+      conversations.forEach(conversation => {
+        conversation.last_time = dayjs(conversation.last_time).format(
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      })
+      reply({
+        message: '获取会话列表成功',
+        data: conversations,
+      })
+    } catch (error) {
+      reply({
+        message: error?.message || '获取会话列表失败',
+        code: 500,
+      })
+    }
+  }
   handleUpdateConversations() {}
 }
 module.exports = ConversationSocketHandler
