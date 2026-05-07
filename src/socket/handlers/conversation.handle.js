@@ -13,28 +13,14 @@ class ConversationSocketHandler {
       'getConversationsList',
       this.handleGetConversations.bind(this)
     )
-    // 更新会话列表
-    this.socket.on(
-      'update_conversations',
-      this.handleUpdateConversations.bind(this)
-    )
   }
-  async handleGetConversations(userId, callback) {
-    const isCallbackValid = typeof callback === 'function'
-    const reply = payload => {
-      if (isCallbackValid) {
-        callback(createSocketResponse(payload))
-      }
-    }
-    if (userId === undefined || userId === null || userId === '') {
-      return reply({
-        message: '获取会话列表失败：缺少 userId 参数',
-        code: 500,
-      })
-    }
-
+  async handleGetConversations(_, callback) {
     try {
-      const conversations = await getConversationsList(userId)
+      const isCallbackValid = typeof callback === 'function'
+      const reply = payload => {
+        if (isCallbackValid) callback(createSocketResponse(payload))
+      }
+      const conversations = await getConversationsList(this.socket.userInfo.id)
       conversations.forEach(conversation => {
         conversation.last_time = dayjs(conversation.last_time).format(
           'YYYY-MM-DD HH:mm:ss'
@@ -51,6 +37,5 @@ class ConversationSocketHandler {
       })
     }
   }
-  handleUpdateConversations() {}
 }
 module.exports = ConversationSocketHandler
