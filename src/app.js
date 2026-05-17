@@ -8,7 +8,26 @@ const cors = require('cors')
 const responseMiddleware = require('./middleware/responseMiddleware')
 const routesMiddleware = require('./middleware/routesMiddleware')
 const { tokenConfig } = require('./config/index')
+const { redisClient1: redisAdapterClient } = require('./db/index')
 var app = express()
+process.on('uncaughtException', async err => {
+  console.error('服务器崩溃：未捕获异常')
+  process.exit(1)
+})
+process.on('SIGINT', async () => {
+  console.log('服务器关闭')
+  try {
+    await redisAdapterClient.flushdb()
+    process.exit(0)
+  } catch (flushErr) {
+    console.error('清空 Redis 数据库失败', flushErr)
+    process.exit(1)
+  }
+})
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('⚠️ 未处理的 Promise 拒绝:', reason)
+  process.exit(1)
+})
 app.use(responseMiddleware) // 统一响应格式
 app.use(cors())
 app.use(logger('dev'))

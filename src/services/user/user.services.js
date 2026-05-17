@@ -11,6 +11,7 @@ const {
   queryUserPwdById,
   updateUserPwd,
 } = require('../../dao/user.dao')
+const { queryIsContact } = require('../../dao/concact.dao')
 const { redisClient0 } = require('../../db/index')
 const { tokenConfig } = require('../../config/index')
 class UserServices {
@@ -135,7 +136,7 @@ class UserServices {
       throw err
     }
   }
-  async searchContactsServices(keyword) {
+  async searchContactsServices(keyword, userId) {
     try {
       let targetUserId = null // 用户Id
       let user = await queryUserInfoUserName({ username: keyword }) // 先根据用户名查询
@@ -146,7 +147,14 @@ class UserServices {
       }
       if (!targetUserId) return null
       const userInfo = await queryUserById({ userId: targetUserId })
-      return userInfo[0]
+      const isConcat = await queryIsContact({
+        userId,
+        contactUserId: targetUserId,
+      })
+      return {
+        ...userInfo[0],
+        isContact: isConcat.length > 0 ? isConcat[0].isContact : 0,
+      }
     } catch (err) {
       throw err
     }

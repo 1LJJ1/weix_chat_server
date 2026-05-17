@@ -2,11 +2,15 @@ const { knex } = require('../db/index')
 module.exports = {
   // 根据用户名查询用户信息
   async queryUserInfoUserName({ username }) {
-    return knex('userInfo').select(['id', 'username']).where({ username })
+    return knex('userInfo')
+      .select(['id', 'username'])
+      .where({ username, is_deleted: 0 })
   },
   // 根据手机号查询用户信息
   async queryUserInfoPhone({ phone }) {
-    return knex('userInfo').select(['id', 'phone']).where({ phone })
+    return knex('userInfo')
+      .select(['id', 'phone'])
+      .where({ phone, is_deleted: 0 })
   },
   // 创建用户
   async createUser({ username, password, phone }) {

@@ -108,8 +108,11 @@ class UserControllers {
         const errMsg = error.details[0].message
         return res.fail(errMsg)
       }
-      const user = await userServices.searchContactsServices(value.keyword)
-      return res.success(user, '查询成功')
+      const user = await userServices.searchContactsServices(
+        value.keyword,
+        req.auth.userId
+      )
+      return res.success(user || [], '查询成功')
     } catch (err) {
       return next(err)
     }
