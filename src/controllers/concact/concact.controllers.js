@@ -4,13 +4,23 @@ class ConcactControllers {
     try {
       const { userId, contactUserId, remarkName, verifyMsg } = req.body
       if (!userId || !contactUserId) return res.fail('缺少必要参数')
-      const results = await concactServices.addContactServices(
+      await concactServices.addContactServices(
         userId,
         contactUserId,
         remarkName,
         verifyMsg
       )
       return res.success({}, '发送好友请求成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
+  async delContactControllers(req, res, next) {
+    try {
+      const { userId, contactUserId } = req.body
+      if (!userId || !contactUserId) return res.fail('缺少必要参数')
+      await concactServices.delContactServices(userId, contactUserId)
+      return res.success({}, '删除好友成功')
     } catch (err) {
       return next(err)
     }

@@ -1,7 +1,7 @@
 const { knex } = require('../../db/index')
 module.exports = {
-  // 获取联系人列表
-  async getContactListDao(userId) {
+  // 获取联系人申请列表
+  async handleGetContactApplicationsDao(userId) {
     try {
       return await knex('contact as ct')
         .join('userInfo as u', 'u.id', '=', 'ct.friend_user_id')
