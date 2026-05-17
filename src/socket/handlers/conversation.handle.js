@@ -1,4 +1,4 @@
-const { getConversationsList } = require('../dao/conversation.dao.js')
+const { getConversationsListDao } = require('../dao/conversation.dao.js')
 const { createSocketResponse } = require('../utils/index.js')
 const dayjs = require('dayjs')
 class ConversationSocketHandler {
@@ -14,26 +14,38 @@ class ConversationSocketHandler {
       this.handleGetConversations.bind(this)
     )
   }
-  async handleGetConversations(_, callback) {
+  async getConversationList() {
     try {
-      const isCallbackValid = typeof callback === 'function'
-      const reply = payload => {
-        if (isCallbackValid) callback(createSocketResponse(payload))
-      }
-      const conversations = await getConversationsList(this.socket.userInfo.id)
+      const conversations = await getConversationsListDao(
+        this.socket.userInfo.id
+      )
       conversations.forEach(conversation => {
         conversation.last_time = dayjs(conversation.last_time).format(
           'YYYY-MM-DD HH:mm:ss'
         )
       })
+      return conversations
+    } catch (error) {
+      throw error
+    }
+  }
+  async handleGetConversations(_, callback) {
+    const isCallbackValid = typeof callback === 'function'
+    const reply = payload => {
+      if (isCallbackValid) callback(createSocketResponse(payload))
+    }
+    try {
+      const conversations = await this.getConversationList()
       reply({
         message: '获取会话列表成功',
         data: conversations,
       })
     } catch (error) {
+      console.error('获取会话列表失败:', error)
       reply({
         message: error?.message || '获取会话列表失败',
         code: 500,
+        data: [],
       })
     }
   }

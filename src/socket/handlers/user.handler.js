@@ -20,10 +20,7 @@ class UserSocketHandler {
     )
   }
   handleError(err) {
-    console.error(
-      `用户${this.socket.userInfo.username}_${this.socket.userInfo.id} 发生错误:`,
-      err
-    )
+    console.error(`服务器发生错误`, err)
     this.socket.userSocketMap.delete(
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )

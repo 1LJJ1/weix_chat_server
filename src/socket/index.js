@@ -43,11 +43,8 @@ function initSocket(server) {
       }
       next()
     })
-
     socket.on('error', err => {
-      if (err && err.code === 401) {
-        socket.disconnect()
-      }
+      console.log('服务端触发错误啦', err)
     })
   })
 
