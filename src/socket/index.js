@@ -2,7 +2,8 @@ const { Server } = require('socket.io')
 const registerHandlers = require('./handlers/index')
 const { verifySocketToken, registerResponseMethods } = require('./utils/index')
 const { queryUserById } = require('../dao/user.dao')
-const userSocketMap = require('./utils/userSocketMap')
+const { redisClient1: redisAdapterClient } = require('../db/index')
+
 function initSocket(server) {
   const io = new Server(server, {
     path: '/socket.io',
@@ -25,10 +26,11 @@ function initSocket(server) {
   io.on('connection', async socket => {
     const { decoded } = verifySocketToken(socket)
     const [user] = await queryUserById({ userId: decoded.userId })
-    userSocketMap.set(`${user.username}_${decoded.userId}`, socket.id) // 存储映射
+    await redisAdapterClient.set(
+      `${user.username}_${decoded.userId}`,
+      socket.id
+    ) // 存储映射
     socket.userInfo = user
-    socket.userSocketMap = userSocketMap
-
     // 为当前 socket 实例注册统一响应方法
     registerResponseMethods(io, socket)
     // 全局注册事件处理器

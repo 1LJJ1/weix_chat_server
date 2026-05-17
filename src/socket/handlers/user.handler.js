@@ -1,3 +1,4 @@
+const { redisClient1: redisAdapterClient } = require('../../db/index')
 class UserSocketHandler {
   constructor(io, socket) {
     this.io = io
@@ -11,17 +12,17 @@ class UserSocketHandler {
     this.socket.on('online', this.handleOnLine.bind(this))
   }
 
-  handleDisconnect() {
+  async handleDisconnect() {
+    await redisAdapterClient.del(
+      `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
+    )
     console.log(
       `用户${this.socket.userInfo.username}_${this.socket.userInfo.id} 断开连接`
     )
-    this.socket.userSocketMap.delete(
-      `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
-    )
   }
-  handleError(err) {
+  async handleError(err) {
     console.error(`服务器发生错误`, err)
-    this.socket.userSocketMap.delete(
+    await redisAdapterClient.del(
       `${this.socket.userInfo.username}_${this.socket.userInfo.id}`
     )
   }
