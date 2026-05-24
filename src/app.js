@@ -11,11 +11,11 @@ const { tokenConfig } = require('./config/index')
 const { redisClient1: redisAdapterClient } = require('./db/index')
 var app = express()
 process.on('uncaughtException', async err => {
-  console.error('服务器崩溃：未捕获异常')
+  console.error('服务器崩溃：未捕获异常', err)
   process.exit(1)
 })
 process.on('SIGINT', async () => {
-  console.log('服务器关闭')
+  console.log('CTRL+C服务器关闭')
   try {
     await redisAdapterClient.flushdb()
     process.exit(0)

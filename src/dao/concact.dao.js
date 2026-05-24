@@ -1,4 +1,5 @@
 const { knex } = require('../db/index')
+
 module.exports = {
   // 联系人列表
   async queryContactList({ userId }) {
@@ -22,15 +23,15 @@ module.exports = {
     return knex('contact')
       .select({
         isContact: 'status',
+        isDeleted: 'is_deleted',
       })
       .where({
         owner_user_id: userId,
         friend_user_id: contactUserId,
-        is_deleted: 0,
       })
   },
-  // 添加联系人
-  addContact({ userId, contactUserId, remarkName, verifyMsg }) {
+  // 添加联系人（从未添加过）
+  add_Contact({ userId, contactUserId, remarkName, verifyMsg }) {
     return knex('contact').insert({
       owner_user_id: userId,
       friend_user_id: contactUserId,
@@ -39,6 +40,21 @@ module.exports = {
       status: 4,
       is_deleted: 0,
     })
+  },
+  // 添加联系人（之前删除过）
+  add_UpdateContact({ userId, contactUserId, remarkName, verifyMsg, now }) {
+    return knex('contact')
+      .where({
+        owner_user_id: userId,
+        friend_user_id: contactUserId,
+      })
+      .update({
+        remark_name: remarkName,
+        verify_msg: verifyMsg,
+        status: 4,
+        is_deleted: 0,
+        create_time: now,
+      })
   },
   // 删除联系人
   delContact({ userId, contactUserId }) {
@@ -49,6 +65,16 @@ module.exports = {
       })
       .update({
         is_deleted: 1,
+        status: 3,
       })
+  },
+  // 修改联系人
+  updateContact(userId, contactUserId, updateData) {
+    return knex('contact')
+      .where({
+        owner_user_id: userId,
+        friend_user_id: contactUserId,
+      })
+      .update(updateData)
   },
 }

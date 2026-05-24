@@ -1,5 +1,5 @@
 const { createSocketResponse } = require('../utils/index.js')
-const { getContactListDao } = require('../dao/contact.dao.js')
+
 class ContactSocketHandler {
   constructor(io, socket) {
     this.io = io

@@ -1,4 +1,3 @@
-const { getConversationsListDao } = require('../dao/conversation.dao.js')
 const { createSocketResponse } = require('../utils/index.js')
 const dayjs = require('dayjs')
 class ConversationSocketHandler {
