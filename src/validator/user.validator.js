@@ -119,8 +119,7 @@ const phoneSchema = Joi.string()
     'string.pattern.base': '手机号格式不正确',
   })
 const userInfoSchema = Joi.object({
-  username: Joi.string().required().min(3).max(12).messages({
-    'string.required': '用户名是必填项',
+  username: Joi.string().min(3).max(12).messages({
     'string.base': '用户名必须是字符串',
     'string.min': '用户名长度必须至少为3个字符',
     'string.max': '用户名长度不能超过12个字符',

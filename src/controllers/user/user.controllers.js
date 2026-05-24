@@ -61,10 +61,9 @@ class UserControllers {
         const errMsg = error.details[0].message
         return res.fail(errMsg)
       }
-      await userServices.updateUserInfoServices({
-        userId: req.auth.userId,
-        ...value,
-      })
+      if (Object.keys(value).length === 0)
+        return res.fail('请至少提供一个要更新的字段')
+      await userServices.updateUserInfoServices(req.auth.userId, value)
       return res.success({}, '用户信息更新成功')
     } catch (err) {
       return next(err)

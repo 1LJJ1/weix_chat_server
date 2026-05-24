@@ -45,25 +45,9 @@ module.exports = {
       ])
       .where({ id: userId })
   },
-  async updateUserInfo({
-    userId,
-    username,
-    age,
-    sex,
-    address,
-    avatar,
-    introduce,
-    phone,
-  }) {
-    return knex('userInfo').where({ id: userId }).update({
-      username,
-      age,
-      sex,
-      address,
-      avatar,
-      introduce,
-      phone,
-    })
+  // 更新用户信息
+  async updateUserInfo(userId, userInfo) {
+    return knex('userInfo').where({ id: userId }).update(userInfo)
   },
   async updateUserPwd({ userId, password }) {
     return knex('userInfo').where({ id: userId }).update({
