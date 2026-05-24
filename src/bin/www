@@ -1,6 +1,7 @@
 const dotenv = require('dotenv')
 var http = require('http')
 var app = require('../app')
+const { initSocket } = require('../socket/index')
 dotenv.config({
   path: ['.env', `.env.${process.env.NODE_ENV}`],
   quiet: true, // 关闭提示
@@ -9,10 +10,10 @@ var port = normalizePort(process.env.PORT || '3000')
 app.set('port', port)
 
 var server = http.createServer(app)
+initSocket(server) // 初始化 Socket.IO
 server.listen(port)
 server.on('error', onError)
 server.on('listening', onListening)
-require('../socket/index')(server) // 初始化 Socket.IO
 function normalizePort(val) {
   var port = parseInt(val, 10)
 

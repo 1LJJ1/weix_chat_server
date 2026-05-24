@@ -1,11 +1,7 @@
-const {
-  registerResponseMethods,
-  createSocketResponse,
-} = require('./registerSocketResponse')
+const SocketResponse = require('./SocketResponse')
 const { verifySocketToken } = require('./auth')
 
 module.exports = {
-  registerResponseMethods,
-  createSocketResponse,
+  SocketResponse,
   verifySocketToken,
 }
