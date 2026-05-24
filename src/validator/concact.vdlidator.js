@@ -26,9 +26,15 @@ const updateBaseSchema = baseSchema.append({
     'any.only': 'is_mute只能是0或1',
   }),
 })
-
+const confimApplySchema = baseSchema.append({
+  isAgree: Joi.number().valid(0, 1).required().messages({
+    'number.base': 'isAgree必须为数字',
+    'any.only': 'isAgree只能是0或1',
+  }),
+})
 module.exports = {
   baseSchema,
   addBaseSchema,
   updateBaseSchema,
+  confimApplySchema,
 }

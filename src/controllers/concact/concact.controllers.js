@@ -9,12 +9,13 @@ class ConcactControllers {
         return res.fail(errMsg)
       }
       const { userId, remarkName, verifyMsg } = req.body
-      await concactServices.addContactServices(
+      const results = await concactServices.addContactServices(
         req.auth.userId,
         userId,
         remarkName,
         verifyMsg
       )
+      if (results === 0) throw new Error('操作失败')
       return res.success({}, '发送好友请求成功')
     } catch (err) {
       return next(err)
@@ -28,7 +29,11 @@ class ConcactControllers {
         return res.fail(errMsg)
       }
       const { userId } = req.body
-      await concactServices.delContactServices(req.auth.userId, userId)
+      const results = await concactServices.delContactServices(
+        req.auth.userId,
+        userId
+      )
+      if (results === 0) throw new Error('操作失败')
       return res.success({}, '删除好友成功')
     } catch (err) {
       return next(err)
@@ -54,6 +59,27 @@ class ConcactControllers {
         updateData
       )
       return res.success({}, '修改好友成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
+  async confimContactApplyControllers(req, res, next) {
+    try {
+      const { value, error } = schema.confimApplySchema.validate(req.body)
+      if (error) {
+        const errMsg = error.details[0].message
+        return res.fail(errMsg)
+      }
+      const results = await concactServices.confimContactApplyServices(
+        req.auth.userId,
+        value.userId,
+        value.isAgree
+      )
+      if (results === 0) throw new Error('操作失败')
+      return res.success(
+        {},
+        value.isAgree === 1 ? '同意好友申请成功' : '拒绝好友申请成功'
+      )
     } catch (err) {
       return next(err)
     }

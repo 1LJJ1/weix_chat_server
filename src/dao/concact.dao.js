@@ -41,7 +41,7 @@ module.exports = {
       is_deleted: 0,
     })
   },
-  // 添加联系人（之前删除过）
+  // 添加联系人（之前删除过/之前拒绝过）
   add_UpdateContact({ userId, contactUserId, remarkName, verifyMsg, now }) {
     return knex('contact')
       .where({
@@ -76,5 +76,27 @@ module.exports = {
         friend_user_id: contactUserId,
       })
       .update(updateData)
+  },
+  // 同意好友申请
+  confimContactApply(userId, contactUserId) {
+    return knex('contact')
+      .where({
+        owner_user_id: userId,
+        friend_user_id: contactUserId,
+      })
+      .update({
+        status: 1,
+      })
+  },
+  // 拒绝好友申请
+  refuseContactApply(userId, contactUserId) {
+    return knex('contact')
+      .where({
+        owner_user_id: userId,
+        friend_user_id: contactUserId,
+      })
+      .update({
+        status: 5,
+      })
   },
 }
