@@ -1,5 +1,5 @@
 const { knex } = require('../db/index')
-
+const dayjs = require('dayjs')
 module.exports = {
   // 联系人列表
   async queryContactList({ userId }) {
@@ -23,80 +23,61 @@ module.exports = {
     return knex('contact')
       .select({
         isContact: 'status',
-        isDeleted: 'is_deleted',
       })
       .where({
         owner_user_id: userId,
         friend_user_id: contactUserId,
       })
   },
-  // 添加联系人（从未添加过）
-  add_Contact({ userId, contactUserId, remarkName, verifyMsg }) {
-    return knex('contact').insert({
-      owner_user_id: userId,
-      friend_user_id: contactUserId,
-      remark_name: remarkName,
-      verify_msg: verifyMsg,
-      status: 4,
-      is_deleted: 0,
-    })
-  },
-  // 添加联系人（之前删除过/之前拒绝过）
-  add_UpdateContact({ userId, contactUserId, remarkName, verifyMsg, now }) {
-    return knex('contact')
-      .where({
-        owner_user_id: userId,
-        friend_user_id: contactUserId,
+  // 查询是否已存在申请记录
+  queryIsApplyRecord({ applicant_user_id, target_user_id }) {
+    return knex('friend_apply')
+      .select({
+        apply_status: 'apply_status',
       })
-      .update({
-        remark_name: remarkName,
-        verify_msg: verifyMsg,
-        status: 4,
+      .where({
+        applicant_user_id,
+        target_user_id,
+      })
+  },
+  // 添加申请记录
+  addApplyContactRecord({ applicant_user_id, target_user_id, apply_remark }) {
+    return knex('friend_apply')
+      .insert({
+        applicant_user_id,
+        target_user_id,
+        apply_remark,
+        apply_status: 1, // 待处理
+        apply_time: knex.fn.now(),
+        expire_time: knex.raw('DATE_ADD(NOW(), INTERVAL 3 DAY)'),
+      })
+      .onConflict(['applicant_user_id', 'target_user_id'])
+      .merge({
+        apply_status: 1,
         is_deleted: 0,
-        create_time: now,
+        apply_remark,
+        apply_time: knex.fn.now(),
+        expire_time: knex.raw('DATE_ADD(NOW(), INTERVAL 3 DAY)'),
       })
   },
-  // 删除联系人
-  delContact({ userId, contactUserId }) {
-    return knex('contact')
-      .where({
-        owner_user_id: userId,
-        friend_user_id: contactUserId,
-      })
-      .update({
-        is_deleted: 1,
-        status: 3,
-      })
-  },
-  // 修改联系人
-  updateContact(userId, contactUserId, updateData) {
-    return knex('contact')
-      .where({
-        owner_user_id: userId,
-        friend_user_id: contactUserId,
-      })
-      .update(updateData)
-  },
-  // 同意好友申请
-  confimContactApply(userId, contactUserId) {
-    return knex('contact')
-      .where({
-        owner_user_id: userId,
-        friend_user_id: contactUserId,
-      })
-      .update({
-        status: 1,
-      })
-  },
-  // 拒绝好友申请
-  refuseContactApply(userId, contactUserId) {
-    return knex('contact')
-      .where({
-        owner_user_id: userId,
-        friend_user_id: contactUserId,
-      })
-      .update({
-        status: 5,
-      })
+  // 查询申请记录
+  queryApplyRecord(applicant_user_id) {
+    return (
+      knex('friend_apply')
+        .select({
+          apply_status: 'apply_status',
+          apply_remark: 'apply_remark',
+          apply_time: 'apply_time',
+          apply_source: 'apply_source',
+        })
+        // 分组：(我收到的 OR 我发出的)
+        .where(function () {
+          this.where({ target_user_id: applicant_user_id }).orWhere({
+            applicant_user_id,
+          })
+        })
+        // 统一追加：未删除
+        .andWhere({ is_deleted: 0 })
+    )
   },
 }

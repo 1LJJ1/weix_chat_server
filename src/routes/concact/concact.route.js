@@ -1,11 +1,10 @@
 const router = require('express').Router()
 const concactControllers = require('../../controllers/concact/concact.controllers')
-// 添加联系人
-router.post('/addContact', concactControllers.addContactControllers)
-// 删除联系人
-router.post('/delContact', concactControllers.delContactControllers)
-// 修改联系人
-router.post('/updateContact', concactControllers.updateContactControllers)
-// 确认好友请求
-router.post('/confirmContact', concactControllers.confimContactApplyControllers)
+// 添加联系人申请
+router.post('/addApplyContact', concactControllers.addContactApplyControllers)
+// 查询申请记录
+router.get(
+  '/queryApplyContactList',
+  concactControllers.queryApplyRecordControllers
+)
 module.exports = router

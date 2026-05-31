@@ -1,89 +1,50 @@
 const {
-  add_Contact,
   queryIsContact,
-  delContact,
-  add_UpdateContact,
-  updateContact,
-  refuseContactApply,
-  confimContactApply,
+  addApplyContactRecord,
+  queryIsApplyRecord,
+  queryApplyRecord,
 } = require('../../dao/concact.dao')
 const dayjs = require('dayjs')
+const SocketUtils = require('../../socket/handlers/index')
 class ConcactServices {
-  async addContactServices(userId, contactUserId, remarkName, verifyMsg) {
+  async addApplyContactServices(
+    applicant_user_id,
+    target_user_id,
+    apply_remark
+  ) {
     try {
-      const results = await queryIsContact({ userId, contactUserId })
-      // 之前未添加过
-      if (results.length === 0) {
-        return await add_Contact({
-          userId,
-          contactUserId,
-          remarkName,
-          verifyMsg,
-        })
-      }
-      switch (results[0]?.isContact) {
-        case 1: // 已是联系人了
-          throw new Error('已经是联系人了')
-        case 2:
-          console.log('已拉黑')
-          break
-        case 3: // 之前删除过
-          return await add_UpdateContact({
-            userId,
-            contactUserId,
-            remarkName,
-            verifyMsg,
-            now: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-          })
-          break
-        case 4:
-          throw new Error('好友请求已发送，请勿重复发送')
-        case 5: // 之前有拒绝好友申请
-          return await add_UpdateContact({
-            userId,
-            contactUserId,
-            remarkName,
-            verifyMsg,
-            now: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-          })
-        default:
-          throw new Error('未知错误')
-      }
+      const results = await queryIsContact({
+        userId: applicant_user_id,
+        contactUserId: target_user_id,
+      })
+      const results_target = await queryIsContact({
+        userId: target_user_id,
+        contactUserId: applicant_user_id,
+      })
+      const results_apply = await queryIsApplyRecord({
+        applicant_user_id,
+        target_user_id,
+      })
+      if (results_apply.length > 0 && results_apply[0].apply_status === 1)
+        throw new Error('已经发送过好友请求了')
+      if (results[0]?.isContact === 1) throw new Error('已经是好友了')
+      if (results[0].isContact === 2) throw new Error('你已拉黑对方了')
+      if (results_target[0].isContact === 2) throw new Error('对方已拉黑你')
+      const rows = await addApplyContactRecord({
+        applicant_user_id,
+        target_user_id,
+        apply_remark,
+      })
+      return Promise.resolve(rows)
     } catch (err) {
       throw err
     }
   }
-  async delContactServices(userId, contactUserId) {
+  // 查询申请记录
+  async queryApplyRecordServices(applicant_user_id) {
     try {
-      const results = await queryIsContact({ userId, contactUserId })
-      if (results.length === 0 || results[0]?.isContact !== 1)
-        throw new Error('找不到该联系人')
-      return await delContact({ userId, contactUserId })
-    } catch (err) {
-      throw err
-    }
-  }
-  async updateContactServices(userId, contactUserId, updateData) {
-    try {
-      const results = await queryIsContact({ userId, contactUserId })
-      if (results.length === 0 || results[0]?.isContact !== 1)
-        throw new Error('不是联系人')
-      return await updateContact(userId, contactUserId, updateData)
-    } catch (err) {
-      throw err
-    }
-  }
-  async confimContactApplyServices(userId, contactUserId, isAgree) {
-    try {
-      const results = await queryIsContact({ userId, contactUserId })
-      if (results.length === 0 || results[0]?.isContact !== 4)
-        throw new Error('找不到该好友申请')
-      if (isAgree === 0) {
-        // 拒绝好友申请
-        return await refuseContactApply(userId, contactUserId)
-      }
-      // 同意好友申请
-      return await confimContactApply(userId, contactUserId)
+      const results = await queryApplyRecord(applicant_user_id)
+      return results
     } catch (err) {
       throw err
     }

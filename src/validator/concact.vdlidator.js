@@ -6,11 +6,8 @@ const baseSchema = Joi.object({
   }),
 })
 const addBaseSchema = baseSchema.append({
-  remarkName: Joi.string().max(8).messages({
-    'string.max': 'remarkName长度不能超过8个字符',
-  }),
-  verifyMsg: Joi.string().max(100).messages({
-    'string.max': 'verifyMsg长度不能超过100个字符',
+  apply_remark: Joi.string().max(100).messages({
+    'string.max': 'apply_remark长度不能超过100个字符',
   }),
 })
 const updateBaseSchema = baseSchema.append({
