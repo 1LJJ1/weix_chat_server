@@ -47,5 +47,11 @@ function initSocket(server) {
 
 module.exports = {
   initSocket,
-  getIO: () => io,
+  getIO() {
+    if (!io) {
+      console.error('获取 io 实例失败：未初始化')
+      return null
+    }
+    return io
+  },
 }

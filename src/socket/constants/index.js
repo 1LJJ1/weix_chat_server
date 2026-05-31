@@ -1,7 +1,7 @@
 // 全局事件枚举（主事件)
 const SOCKET_EVENT = {
   CONTACT_SYNC: 'contact:sync', // 联系人数据同步（增删改 / 设置）
-  CONV_SYNC: 'conv:sync',
+  CONV_SYNC: 'conv:sync', // 会话数据同步（增删改 / 置顶 / 未读数变更）
   MSG_RECEIVE: 'msg:receive',
   FRIEND_NOTIFY: 'friend:notify',
   USER_STATUS: 'user:status',
@@ -11,6 +11,7 @@ const SOCKET_EVENT = {
 const EVENT_TYPE = {
   // 联系人模块
   CONTACT: {
+    UPDATE_LIST: 'CONTACT_LIST_UPDATE', // 联系人列表更新（增删改）
     UPDATE: 'CONTACT_UPDATE', // 联系人信息更新
     SETTING: 'CONTACT_SETTING', // 备注/置顶/免打扰
     ADD: 'CONTACT_ADD', // 新增联系人
