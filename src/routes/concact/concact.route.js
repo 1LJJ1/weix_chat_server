@@ -7,4 +7,9 @@ router.get(
   '/queryApplyContactList',
   concactControllers.queryApplyRecordControllers
 )
+// 删除申请记录
+router.post(
+  '/deleteApplyContact',
+  concactControllers.deleteApplyRecordControllers
+)
 module.exports = router

@@ -1,10 +1,11 @@
 const concactServices = require('../../services/concact/concact.services')
 const schema = require('../../validator/concact.vdlidator')
+const dayjs = require('dayjs')
 class ConcactControllers {
   // 发送好友申请
   async addContactApplyControllers(req, res, next) {
     try {
-      const { value, error } = schema.addBaseSchema.validate(req.body)
+      const { value, error } = schema.addApplyRecordSchema.validate(req.body)
       if (error) {
         const errMsg = error.details[0].message
         return res.fail(errMsg)
@@ -21,6 +22,7 @@ class ConcactControllers {
       return next(err)
     }
   }
+  // 查询申请记录
   async queryApplyRecordControllers(req, res, next) {
     try {
       const results = await concactServices.queryApplyRecordServices(
@@ -31,6 +33,8 @@ class ConcactControllers {
       return next(err)
     }
   }
+  // 删除好友申请记录
+  async deleteApplyRecordControllers(req, res, next) {}
 }
 const concactControllers = new ConcactControllers()
 module.exports = concactControllers

@@ -1,5 +1,5 @@
 const { knex } = require('../db/index')
-const dayjs = require('dayjs')
+
 module.exports = {
   // 联系人列表
   async queryContactList({ userId }) {
@@ -38,6 +38,7 @@ module.exports = {
       .where({
         applicant_user_id,
         target_user_id,
+        is_active: 1,
       })
   },
   // 添加申请记录
@@ -50,34 +51,104 @@ module.exports = {
         apply_status: 1, // 待处理
         apply_time: knex.fn.now(),
         expire_time: knex.raw('DATE_ADD(NOW(), INTERVAL 3 DAY)'),
+        is_active: 1,
       })
       .onConflict(['applicant_user_id', 'target_user_id'])
       .merge({
         apply_status: 1,
-        is_deleted: 0,
+        from_del: 0,
+        to_del: 0,
         apply_remark,
         apply_time: knex.fn.now(),
         expire_time: knex.raw('DATE_ADD(NOW(), INTERVAL 3 DAY)'),
+        is_active: 1,
       })
   },
   // 查询申请记录
   queryApplyRecord(applicant_user_id) {
-    return (
-      knex('friend_apply')
-        .select({
-          apply_status: 'apply_status',
-          apply_remark: 'apply_remark',
-          apply_time: 'apply_time',
-          apply_source: 'apply_source',
+    return knex('friend_apply as f')
+      .select({
+        id: 'f.id',
+        applicant_user_id: 'f.applicant_user_id',
+        target_user_id: 'f.target_user_id',
+        apply_remark: 'f.apply_remark',
+        apply_source: 'f.apply_source',
+        username: 'u.username',
+        address: 'u.address',
+        avatar: 'u.avatar',
+        remark_name: 'c.remark_name',
+        apply_status: 'f.apply_status',
+        apply_time: knex.raw('DATE_FORMAT(f.apply_time, "%Y-%m-%d %H:%i:%s")'),
+      })
+      .leftJoin('userInfo as u', function () {
+        this.on(
+          'u.id',
+          '=',
+          knex.raw(
+            `
+      CASE
+        WHEN f.target_user_id = ? THEN f.applicant_user_id
+        WHEN f.applicant_user_id = ? THEN f.target_user_id
+      END
+    `,
+            [applicant_user_id, applicant_user_id]
+          )
+        )
+      })
+      .leftJoin('contact as c', function () {
+        this.on('c.owner_user_id', '=', applicant_user_id)
+          .andOn('c.friend_user_id', '=', 'u.id')
+          .andOn('c.status', '!=', 3)
+      })
+      .where(function () {
+        this.where('f.applicant_user_id', applicant_user_id).orWhere(
+          'f.target_user_id',
+          applicant_user_id
+        )
+      })
+      .andWhere(function () {
+        this.where(function () {
+          this.where('f.applicant_user_id', applicant_user_id).andWhere(
+            'f.from_del',
+            0
+          )
+        }).orWhere(function () {
+          this.where('f.target_user_id', applicant_user_id).andWhere(
+            'f.to_del',
+            0
+          )
         })
-        // 分组：(我收到的 OR 我发出的)
-        .where(function () {
-          this.where({ target_user_id: applicant_user_id }).orWhere({
-            applicant_user_id,
-          })
-        })
-        // 统一追加：未删除
-        .andWhere({ is_deleted: 0 })
-    )
+      })
+      .andWhere('f.is_active', 1)
+      .orderBy('f.apply_time', 'desc')
+  },
+  // 重置申请记录(激活状态)
+  resetApplyContactActive({ applicant_user_id, target_user_id, is_active }) {
+    return knex('friend_apply')
+      .where({
+        applicant_user_id,
+        target_user_id,
+      })
+      .update({
+        is_active,
+      })
+  },
+  // 删除发出的申请
+  deleteMySendApply(applyId, currentUserId) {
+    return knex('friend_apply')
+      .where({
+        id: applyId, // 申请记录ID
+        applicant_user_id: currentUserId, // 校验：只能删自己发的
+      })
+      .update({ from_del: 1 }) // 只更新发起者删除状态
+  },
+  // 删除收到的申请
+  deleteMyReceiveApply(applyId, currentUserId) {
+    return knex('friend_apply')
+      .where({
+        id: applyId, // 申请记录ID
+        target_user_id: currentUserId, // 校验：只能删自己收的
+      })
+      .update({ to_del: 1 }) // 只更新接收者删除状态
   },
 }
