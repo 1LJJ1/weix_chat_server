@@ -34,7 +34,24 @@ class ConcactControllers {
     }
   }
   // 确认好友申请
-  async confirmApplyRecordControllers(req, res, next) {}
+  async confirmApplyRecordControllers(req, res, next) {
+    try {
+      const { value, error } = schema.confimApplySchema.validate(req.body)
+      if (error) {
+        const errMsg = error.details[0].message
+        return res.fail(errMsg)
+      }
+      const { applyId, apply_status } = req.body
+      await concactServices.confirmApplyRecordServices(
+        applyId,
+        req.auth.userId,
+        apply_status
+      )
+      return res.success({}, '操作成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
   // 删除好友申请记录
   async deleteApplyRecordControllers(req, res, next) {
     try {

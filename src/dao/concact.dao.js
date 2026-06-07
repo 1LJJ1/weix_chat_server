@@ -167,4 +167,16 @@ module.exports = {
       })
       .update({ to_del: 1 })
   },
+  // 确认申请记录
+  confirmApplyRecord(applyId, apply_status) {
+    return knex('friend_apply')
+      .where({
+        id: applyId,
+        is_active: 1,
+      })
+      .update({
+        apply_status,
+        handle_time: knex.fn.now(),
+      })
+  },
 }

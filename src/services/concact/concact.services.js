@@ -7,6 +7,7 @@ const {
   deleteMyReceiveApply,
   resetApplyContactActive,
   queryApplyRecordById,
+  confirmApplyRecord,
 } = require('../../dao/concact.dao')
 const SocketUtils = require('../../socket/handlers/index')
 class ConcactServices {
@@ -61,7 +62,19 @@ class ConcactServices {
     }
   }
   // 确认好友申请
-  async confirmApplyRecordServices(applyId, applicant_user_id) {}
+  async confirmApplyRecordServices(applyId, applicant_user_id, apply_status) {
+    try {
+      console.log(applyId, applicant_user_id, apply_status)
+      const applyRecord = await queryApplyRecordById(applyId)
+      if (applyRecord.length === 0) throw new Error('好友申请记录不存在')
+      if (applyRecord[0].is_active === 0) throw new Error('好友申请记录已失效')
+      if (applyRecord[0].target_user_id !== applicant_user_id)
+        throw new Error('没有权限操作')
+      await confirmApplyRecord(applyId, apply_status)
+    } catch (err) {
+      throw err
+    }
+  }
   // 删除好友申请记录
   async deleteApplyRecordServices(applyId, applicant_user_id) {
     try {
