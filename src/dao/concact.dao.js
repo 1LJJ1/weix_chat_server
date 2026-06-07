@@ -2,20 +2,31 @@ const { knex } = require('../db/index')
 
 module.exports = {
   // 联系人列表
-  async queryContactList({ userId }) {
-    return knex('contact as ct')
-      .join('userInfo as u', 'u.id', '=', 'ct.friend_user_id')
+  async queryContactList(userId) {
+    return knex('contact as c')
       .select({
-        id: 'u.id',
+        id: 'c.id',
+        owner_user_id: 'c.owner_user_id',
+        remark_name: 'c.remark_name',
+        status: 'c.status',
         username: 'u.username',
+        address: 'u.address',
         avatar: 'u.avatar',
-        remarkName: 'ct.remark_name',
+        introduce: 'u.introduce',
+        apply_source: 'f.apply_source',
+        handle_time: 'f.handle_time',
+      })
+      .leftJoin('userInfo as u', function () {
+        this.on('c.friend_user_id', '=', 'u.id').andOn('u.is_deleted', '=', 0)
+      })
+      .leftJoin('friend_apply as f', function () {
+        this.on('f.applicant_user_id', '=', 'c.owner_user_id')
+          .orOn('f.target_user_id', '=', 'c.owner_user_id')
+          .andOn('f.is_active', '=', 1)
       })
       .where({
-        'u.is_deleted': 0,
-        'ct.owner_user_id': userId,
-        'ct.status': 1,
-        'ct.is_deleted': 0,
+        'c.owner_user_id': userId,
+        'c.status': 1,
       })
   },
   // 查询是否已是联系人
@@ -73,11 +84,12 @@ module.exports = {
         target_user_id: 'f.target_user_id',
         apply_remark: 'f.apply_remark',
         apply_source: 'f.apply_source',
+        apply_status: 'f.apply_status',
         username: 'u.username',
         address: 'u.address',
         avatar: 'u.avatar',
+        introduce: 'u.introduce',
         remark_name: 'c.remark_name',
-        apply_status: 'f.apply_status',
         apply_time: knex.raw('DATE_FORMAT(f.apply_time, "%Y-%m-%d %H:%i:%s")'),
       })
       .leftJoin('userInfo as u', function () {

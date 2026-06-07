@@ -67,6 +67,17 @@ class ConcactControllers {
       return next(err)
     }
   }
+  // 联系人列表
+  async queryContactListControllers(req, res, next) {
+    try {
+      const results = await concactServices.queryContactListServices(
+        req.auth.userId
+      )
+      return res.success(results, '查询联系人列表成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
 }
 const concactControllers = new ConcactControllers()
 module.exports = concactControllers

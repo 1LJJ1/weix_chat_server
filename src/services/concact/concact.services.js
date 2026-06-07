@@ -8,6 +8,7 @@ const {
   resetApplyContactActive,
   queryApplyRecordById,
   confirmApplyRecord,
+  queryContactList,
 } = require('../../dao/concact.dao')
 const SocketUtils = require('../../socket/handlers/index')
 class ConcactServices {
@@ -88,6 +89,15 @@ class ConcactServices {
         // 被申请人是我
         await deleteMyReceiveApply(applyId, applicant_user_id)
       }
+    } catch (err) {
+      throw err
+    }
+  }
+  // 联系人列表
+  async queryContactListServices(userId) {
+    try {
+      const results = await queryContactList(userId)
+      return results
     } catch (err) {
       throw err
     }

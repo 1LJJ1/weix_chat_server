@@ -17,4 +17,6 @@ router.post(
   '/confirmApplyContact',
   concactControllers.confirmApplyRecordControllers
 )
+// 获取联系人列表
+router.get('/contactList', concactControllers.queryContactListControllers)
 module.exports = router
