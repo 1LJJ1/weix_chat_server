@@ -78,6 +78,25 @@ class ConcactControllers {
       return next(err)
     }
   }
+  // 更新联系人信息
+  async updateContactInfoControllers(req, res, next) {
+    try {
+      const { value, error } = schema.updateContactInfoSchema.validate(req.body)
+      if (error) {
+        const errMsg = error.details[0].message
+        return res.fail(errMsg)
+      }
+      const { contactId, contactInfo } = req.body
+      await concactServices.updateContactInfoServices(
+        contactId,
+        req.auth.userId,
+        contactInfo
+      )
+      return res.success({}, '更新联系人信息成功')
+    } catch (err) {
+      return next(err)
+    }
+  }
 }
 const concactControllers = new ConcactControllers()
 module.exports = concactControllers

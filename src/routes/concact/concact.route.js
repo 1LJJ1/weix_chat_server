@@ -19,4 +19,9 @@ router.post(
 )
 // 获取联系人列表
 router.get('/contactList', concactControllers.queryContactListControllers)
+// 修改联系人信息
+router.post(
+  '/updateContactInfo',
+  concactControllers.updateContactInfoControllers
+)
 module.exports = router

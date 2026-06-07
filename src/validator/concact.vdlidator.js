@@ -27,10 +27,30 @@ const confimApplySchema = Joi.object({
     'any.only': 'apply_status只能是1或2',
   }),
 })
+const updateContactInfoSchema = Joi.object({
+  contactId: Joi.number().required().messages({
+    'any.required': '缺少必要参数contactId',
+    'number.base': 'contactId必须为数字',
+  }),
+  contactInfo: Joi.object({
+    remark_name: Joi.string().max(10).messages({
+      'string.max': 'remark_name长度不能超过10个字符',
+      'string.empty': 'remark_name不能为空字符串',
+    }),
+  })
+    .min(1)
+    .required()
+    .messages({
+      'object.base': 'contactInfo必须为对象',
+      'object.min': 'contactInfo不能为空对象',
+      'any.required': 'contactInfo为必填项',
+    }),
+})
 
 module.exports = {
   baseSchema,
   addApplyRecordSchema,
   delApplyRecordSchema,
   confimApplySchema,
+  updateContactInfoSchema,
 }

@@ -191,4 +191,14 @@ module.exports = {
         handle_time: knex.fn.now(),
       })
   },
+  // 更新联系人信息
+  updateContactInfo(contactId, owner_user_id, contactInfo) {
+    return knex('contact')
+      .where({
+        friend_user_id: contactId,
+        owner_user_id,
+        status: 1,
+      })
+      .update(contactInfo)
+  },
 }

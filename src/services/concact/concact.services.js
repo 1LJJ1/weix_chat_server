@@ -9,6 +9,7 @@ const {
   queryApplyRecordById,
   confirmApplyRecord,
   queryContactList,
+  updateContactInfo,
 } = require('../../dao/concact.dao')
 const SocketUtils = require('../../socket/handlers/index')
 class ConcactServices {
@@ -98,6 +99,22 @@ class ConcactServices {
     try {
       const results = await queryContactList(userId)
       return results
+    } catch (err) {
+      throw err
+    }
+  }
+  // 更新联系人信息
+  async updateContactInfoServices(contactId, owner_user_id, contactInfo) {
+    try {
+      const row = await queryIsContact({
+        userId: owner_user_id,
+        contactUserId: contactId,
+      })
+      if (row.length === 0 || row[0].isContact !== 1) {
+        throw new Error('联系人不存在')
+      }
+      console.log(contactId, owner_user_id, contactInfo)
+      await updateContactInfo(contactId, owner_user_id, contactInfo)
     } catch (err) {
       throw err
     }
