@@ -13,6 +13,7 @@ module.exports = {
         address: 'u.address',
         avatar: 'u.avatar',
         introduce: 'u.introduce',
+        phone: 'u.phone',
         apply_source: 'f.apply_source',
         handle_time: 'f.handle_time',
       })
@@ -89,6 +90,7 @@ module.exports = {
         address: 'u.address',
         avatar: 'u.avatar',
         introduce: 'u.introduce',
+        phone: 'u.phone',
         remark_name: 'c.remark_name',
         apply_time: knex.raw('DATE_FORMAT(f.apply_time, "%Y-%m-%d %H:%i:%s")'),
       })
