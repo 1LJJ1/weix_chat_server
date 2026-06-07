@@ -12,4 +12,9 @@ router.post(
   '/deleteApplyContact',
   concactControllers.deleteApplyRecordControllers
 )
+// 确认好友申请
+router.post(
+  '/confirmApplyContact',
+  concactControllers.confirmApplyRecordControllers
+)
 module.exports = router

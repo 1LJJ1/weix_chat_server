@@ -6,8 +6,8 @@ const {
   deleteMySendApply,
   deleteMyReceiveApply,
   resetApplyContactActive,
+  queryApplyRecordById,
 } = require('../../dao/concact.dao')
-const dayjs = require('dayjs')
 const SocketUtils = require('../../socket/handlers/index')
 class ConcactServices {
   // 发送好友申请
@@ -29,8 +29,9 @@ class ConcactServices {
         applicant_user_id,
         target_user_id,
       })
-      if (results_apply.length > 0 && results_apply[0].apply_status === 1)
+      if (results_apply.length > 0 && results_apply[0].apply_status === 1) {
         throw new Error('已经发送过好友请求了')
+      }
       if (results[0]?.isContact === 1) throw new Error('已经是好友了')
       if (results[0]?.isContact === 2) throw new Error('你已拉黑对方了')
       if (results_target[0]?.isContact === 2) throw new Error('对方已拉黑你')
@@ -59,8 +60,25 @@ class ConcactServices {
       throw err
     }
   }
+  // 确认好友申请
+  async confirmApplyRecordServices(applyId, applicant_user_id) {}
   // 删除好友申请记录
-  async deleteApplyRecordServices(applyId, applicant_user_id) {}
+  async deleteApplyRecordServices(applyId, applicant_user_id) {
+    try {
+      const applyRecord = await queryApplyRecordById(applyId)
+      if (applyRecord.length === 0) throw new Error('好友申请记录不存在')
+      if (applyRecord[0].is_active === 0) throw new Error('好友申请记录已失效')
+      if (applyRecord[0].applicant_user_id === applicant_user_id) {
+        // 申请人是我
+        await deleteMySendApply(applyId, applicant_user_id)
+      } else {
+        // 被申请人是我
+        await deleteMyReceiveApply(applyId, applicant_user_id)
+      }
+    } catch (err) {
+      throw err
+    }
+  }
 }
 const concactServices = new ConcactServices()
 module.exports = concactServices

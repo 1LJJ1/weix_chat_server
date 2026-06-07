@@ -133,22 +133,38 @@ module.exports = {
         is_active,
       })
   },
+  // 根据id查询申请记录
+  queryApplyRecordById(applyId) {
+    return knex('friend_apply')
+      .select({
+        id: 'id',
+        applicant_user_id: 'applicant_user_id',
+        target_user_id: 'target_user_id',
+        apply_status: 'apply_status',
+      })
+      .where({
+        id: applyId,
+        is_active: 1,
+      })
+  },
   // 删除发出的申请
   deleteMySendApply(applyId, currentUserId) {
     return knex('friend_apply')
       .where({
-        id: applyId, // 申请记录ID
-        applicant_user_id: currentUserId, // 校验：只能删自己发的
+        id: applyId,
+        applicant_user_id: currentUserId,
+        is_active: 1,
       })
-      .update({ from_del: 1 }) // 只更新发起者删除状态
+      .update({ from_del: 1 })
   },
   // 删除收到的申请
   deleteMyReceiveApply(applyId, currentUserId) {
     return knex('friend_apply')
       .where({
-        id: applyId, // 申请记录ID
-        target_user_id: currentUserId, // 校验：只能删自己收的
+        id: applyId,
+        target_user_id: currentUserId,
+        is_active: 1,
       })
-      .update({ to_del: 1 }) // 只更新接收者删除状态
+      .update({ to_del: 1 })
   },
 }
