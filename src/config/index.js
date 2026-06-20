@@ -10,11 +10,11 @@ const PRO_DB_CONFIG = {}
 // Token
 const DEV_TOKEN_CONFIG = {
   secretKey: 'weix_chat_dev_secret_key',
-  expiresIn: '2h',
+  expiresIn: '6h',
 }
 const PRO_TOKEN_CONFIG = {
   secretKey: 'weix_chat_pro_secret_key',
-  expiresIn: '2h',
+  expiresIn: '6h',
 }
 // redis
 const DEV_REDIS_CONFIG = {

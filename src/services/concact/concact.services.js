@@ -66,7 +66,6 @@ class ConcactServices {
   // 确认好友申请
   async confirmApplyRecordServices(applyId, applicant_user_id, apply_status) {
     try {
-      console.log(applyId, applicant_user_id, apply_status)
       const applyRecord = await queryApplyRecordById(applyId)
       if (applyRecord.length === 0) throw new Error('好友申请记录不存在')
       if (applyRecord[0].is_active === 0) throw new Error('好友申请记录已失效')
